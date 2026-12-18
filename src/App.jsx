@@ -29,43 +29,43 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 /* --- DADOS E CONSTANTES --- */
-const TAGS_AVAILABLE = ["Afro", "Latina", "Asiática", "Ruiva", "Loira", "Tatuada", "Artística", "Preto & Branco", "Conceitual", "Moda", "Cosplay", "Curvy", "Texto", "Poesia", "Dicas", "Bastidores"];
+const TAGS_AVAILABLE = ["Moda", "Beleza", "Eletrônicos", "Casa & Decoração", "Artesanato", "Feito à mão", "Alimentos", "Esportes", "Infantil", "Pets", "Livros", "Serviços", "Promoções", "Lançamentos", "Dicas", "Bastidores"];
 
 // Gerador de Benefícios de Nível (1 a 30)
 const LEVEL_BENEFITS = Array.from({ length: 30 }, (_, i) => {
   const level = i + 1;
   let benefit = "Destaque visual leve no perfil.";
-  if (level === 5) benefit = "1 Visualização Grátis (Post até R$5)";
+  if (level === 5) benefit = "Cupom de R$ 5 na primeira compra do mês";
   if (level === 10) benefit = "5% de Desconto na Loja";
   if (level === 15) benefit = "Tema 'Dark Matter' exclusivo";
-  if (level === 20) benefit = "2 Visualizações Grátis mensais";
+  if (level === 20) benefit = "2 cupons de frete grátis por mês";
   if (level === 25) benefit = "Badge 'Veterano' Dourado";
-  if (level === 30) benefit = "10% de Desconto + Status VIP Honorário";
+  if (level === 30) benefit = "10% de desconto + status Plus honorário";
   
   return { level, minXp: (level - 1) * 200, benefit };
 });
 
 const STORE_ITEMS = [
-  { id: 'vip_sub', type: 'subscription', name: 'Lumina VIP', price: 29.90, category: 'Assinatura', icon: Crown, description: "Destaque em comentários, 2 Impulsos/mês e Badge Exclusivo." },
-  { id: 'become_creator', type: 'upgrade', name: 'Licença de Criador', price: 500, category: 'Carreira', icon: Camera, description: "Habilita painel de vendas e upload de mídia." },
+  { id: 'vip_sub', type: 'subscription', name: 'Lumina Plus', price: 19.90, category: 'Assinatura', icon: Crown, description: "Cupons mensais, destaque nos comentários, 2 Impulsos/mês e selo Plus." },
+  { id: 'become_creator', type: 'upgrade', name: 'Plano Loja', price: 49.90, category: 'Vendas', icon: Camera, description: "Abre a sua vitrine: painel de vendas e publicação de produtos." },
   { id: 'frame_gold', type: 'cosmetic', name: 'Borda Ouro', price: 50, category: 'Estilo', icon: User, description: "Borda dourada brilhante para seu avatar." },
   { id: 'name_neon', type: 'cosmetic', name: 'Nome Neon', price: 75, category: 'Estilo', icon: Palette, description: "Seu nome brilha em gradiente neon." },
-  { id: 'boost_pack', type: 'business', name: 'Pacote Impulso', price: 80, category: 'Vendas', icon: TrendingUp, description: "Seus posts no topo por 24h." },
+  { id: 'boost_pack', type: 'business', name: 'Pacote Impulso', price: 80, category: 'Vendas', icon: TrendingUp, description: "Seus produtos no topo do feed por 24h." },
 ];
 
 const INITIAL_USERS = [
   { 
-    id: 1, name: "Elara Vance", nickname: "ElaraDigital", email: "elara@lumina.com", role: 'creator', 
+    id: 1, name: "Ateliê Elara", nickname: "atelie.elara", email: "elara@lumina.example", role: 'creator', 
     xp: 1200, balance: 500, avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop",
-    bio: "Arquiteta Digital & Surrealista 3D.", tags: ["Artística", "Conceitual"], inventory: ['frame_gold'], 
+    bio: "Bolsas e acessórios feitos à mão. Enviamos para todo o Brasil.", tags: ["Moda", "Feito à mão"], inventory: ['frame_gold'], 
     following: [2], followersCount: 1250, postsCount: 42, unlockedIds: [], age: 24, birthdate: "1999-05-20", 
     isVip: true, boostsRemaining: 2, salesRevenue: 1450.00, salesCount: 58, bankAccount: null,
     privacy: { showAge: false, showFullName: true }
   },
   { 
-    id: 2, name: "Kaelen Moss", nickname: "KaelenNoise", email: "kaelen@lumina.com", role: 'creator', 
+    id: 2, name: "Kaelen Tech", nickname: "kaelen.tech", email: "kaelen@lumina.example", role: 'creator', 
     xp: 450, balance: 100, avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&h=200&fit=crop",
-    bio: "Fotografia urbana.", tags: ["Preto & Branco"], inventory: [], following: [1], followersCount: 300, 
+    bio: "Fones, relógios e acessórios com garantia.", tags: ["Eletrônicos"], inventory: [], following: [1], followersCount: 300, 
     postsCount: 15, unlockedIds: [], age: 27, birthdate: "1996-11-12", isVip: false, boostsRemaining: 0, 
     salesRevenue: 200.00, salesCount: 10, bankAccount: null,
     privacy: { showAge: true, showFullName: false }
@@ -73,10 +73,10 @@ const INITIAL_USERS = [
 ];
 
 const INITIAL_POSTS = [
-  { id: 101, creatorId: 1, type: 'image', src: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600", title: "Sonhos Neon", description: "Ensaio noturno em Tokyo.", locked: false, likes: 1204, price: 0, tags: ["Conceitual", "Artística"], promoted: true, likedBy: [], comments: [] },
-  { id: 102, creatorId: 1, type: 'video', src: "https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?w=600", title: "Processo V.04", description: "Making of exclusivo.", locked: true, price: 25, likes: 850, tags: ["Artística"], promoted: false, likedBy: [], comments: [] },
-  { id: 103, creatorId: 2, type: 'image', src: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600", title: "Cidade Cyberpunk", description: "", locked: false, likes: 2300, price: 0, tags: ["Moda", "Preto & Branco"], promoted: false, likedBy: [], comments: [] },
-  { id: 104, creatorId: 1, type: 'text', content: "A arte digital não é apenas pixels, é a manifestação da alma através da luz. ✨ #DigitalArt #Pensamento", title: "Reflexão do Dia", description: "Pensamento rápido.", locked: false, likes: 540, price: 0, tags: ["Texto"], promoted: false, likedBy: [], comments: [] },
+  { id: 101, creatorId: 2, type: 'image', src: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600", title: "Relógio Minimal", description: "Pulseira de couro, resistente à água. Últimas unidades!", locked: false, likes: 1204, price: 0, tags: ["Moda", "Lançamentos"], promoted: true, likedBy: [], comments: [] },
+  { id: 102, creatorId: 2, type: 'image', src: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600", title: "Fone Bluetooth Pro", description: "Preço especial só para seguidores.", locked: true, price: 89, likes: 850, tags: ["Eletrônicos", "Promoções"], promoted: false, likedBy: [], comments: [] },
+  { id: 103, creatorId: 1, type: 'image', src: "https://images.unsplash.com/photo-1542291026-7eecbd4af4a6?w=600", title: "Tênis Runner Vermelho", description: "Do 36 ao 44, pronta entrega.", locked: false, likes: 2300, price: 0, tags: ["Esportes", "Moda"], promoted: false, likedBy: [], comments: [] },
+  { id: 104, creatorId: 1, type: 'text', content: "Coleção nova chegando! Frete grátis acima de R$ 150 neste fim de semana. 🛍️ #Promoção", title: "Aviso da Loja", description: "Novidades da semana.", locked: false, likes: 340, price: 0, tags: ["Promoções"], promoted: false, likedBy: [], comments: [] },
 ];
 
 /* --- UTILITÁRIOS --- */
@@ -216,7 +216,7 @@ const VipDashboardOverlay = ({ isOpen, onClose, user }) => {
       <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} className="bg-gradient-to-br from-yellow-900/40 to-black border border-yellow-500/30 rounded-3xl w-full max-w-lg p-8 relative text-center">
         <button onClick={onClose} className="absolute top-4 right-4 text-yellow-500/50 hover:text-yellow-400"><X/></button>
         <Crown size={48} className="text-yellow-400 mx-auto mb-4 drop-shadow-[0_0_15px_rgba(250,204,21,0.5)]"/>
-        <h2 className="text-3xl font-bold text-white mb-2">Área VIP</h2>
+        <h2 className="text-3xl font-bold text-white mb-2">Área Plus</h2>
         <p className="text-yellow-200/60 mb-8">Seus privilégios exclusivos estão ativos.</p>
 
         <div className="grid grid-cols-2 gap-4 mb-8">
@@ -258,7 +258,7 @@ const CreatePostOverlay = ({ isOpen, onClose, onUpload, currentUser }) => {
 
   const handleMediaSelect = () => {
     if (currentUser.role !== 'creator') {
-      return alert("Apenas Criadores podem fazer upload de mídia. Torne-se um criador na Loja!");
+      return alert("Apenas vendedores podem publicar produtos. Ative o Plano Loja em Planos!");
     }
     setMedia("https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800"); 
   };
@@ -312,7 +312,7 @@ const CreatePostOverlay = ({ isOpen, onClose, onUpload, currentUser }) => {
                 <div className="flex-1">
                    <textarea 
                       className="w-full bg-transparent text-white text-lg placeholder-gray-500 focus:outline-none resize-none min-h-[120px]"
-                      placeholder="O que está acontecendo?"
+                      placeholder="O que você está vendendo hoje?"
                       value={text}
                       onChange={(e) => setText(e.target.value)}
                       autoFocus
@@ -328,7 +328,7 @@ const CreatePostOverlay = ({ isOpen, onClose, onUpload, currentUser }) => {
                    {showSettings && currentUser.role === 'creator' && (
                       <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="mt-4 pt-4 border-t border-white/10">
                          <div className="mb-4">
-                            <label className="text-xs font-bold text-gray-500 uppercase mb-2 block flex items-center gap-2"><DollarSign size={12}/> Preço para desbloquear (R$)</label>
+                            <label className="text-xs font-bold text-gray-500 uppercase mb-2 block flex items-center gap-2"><DollarSign size={12}/> Preço do produto (R$)</label>
                             <input type="number" placeholder="0 = Grátis" className="bg-white/5 border border-white/10 rounded-lg p-2 text-white text-sm w-32 focus:outline-none focus:border-violet-500" value={postSettings.price} onChange={(e) => setPostSettings({...postSettings, price: e.target.value})} />
                          </div>
                          <div>
@@ -343,7 +343,7 @@ const CreatePostOverlay = ({ isOpen, onClose, onUpload, currentUser }) => {
 
             <div className="p-4 border-t border-white/10 bg-[#121212]">
                <div className="flex items-center gap-4">
-                  <button onClick={handleMediaSelect} className={`p-2 rounded-full transition-colors ${currentUser.role === 'creator' ? 'text-violet-400 hover:bg-violet-500/10' : 'text-gray-600 cursor-not-allowed'}`} title={currentUser.role === 'creator' ? "Adicionar Mídia" : "Apenas Criadores"}>
+                  <button onClick={handleMediaSelect} className={`p-2 rounded-full transition-colors ${currentUser.role === 'creator' ? 'text-violet-400 hover:bg-violet-500/10' : 'text-gray-600 cursor-not-allowed'}`} title={currentUser.role === 'creator' ? "Adicionar foto do produto" : "Apenas Vendedores"}>
                      <ImageIcon size={24} />
                   </button>
                   {currentUser.role === 'creator' && (
@@ -354,7 +354,7 @@ const CreatePostOverlay = ({ isOpen, onClose, onUpload, currentUser }) => {
                   <div className="flex-1"></div>
                   {currentUser.role === 'creator' && (
                     <span className="text-xs text-gray-600 font-medium">
-                        {postSettings.price > 0 ? "Conteúdo Pago" : "Público"}
+                        {postSettings.price > 0 ? "Produto à venda" : "Público"}
                     </span>
                   )}
                </div>
@@ -415,7 +415,7 @@ const PostCard = ({ post, creator, currentUser, onUnlock, onBoost, onToggleLike,
             <img src={creator?.avatar} className="w-10 h-10 rounded-full border border-white/20 group-hover/user:border-violet-500 transition-colors pointer-events-none" />
             <div className="flex flex-col">
                <div className="flex items-center gap-1"><span className="text-sm font-bold text-white leading-tight group-hover/user:text-violet-400 transition-colors">{creator?.nickname}</span>{creator?.isVip && <Crown size={12} className="text-yellow-400" />}</div>
-               {creator?.role === 'creator' && <span className="text-[10px] text-gray-500 flex items-center gap-1">Criador Verificado <Check size={8} /></span>}
+               {creator?.role === 'creator' && <span className="text-[10px] text-gray-500 flex items-center gap-1">Loja Verificada <Check size={8} /></span>}
             </div>
           </div>
           <button className="p-2 rounded-full text-gray-500 hover:text-white hover:bg-white/5 transition-colors"><Share2 size={18} /></button>
@@ -435,9 +435,9 @@ const PostCard = ({ post, creator, currentUser, onUnlock, onBoost, onToggleLike,
                   <img src={post.src} className="w-full h-[400px] object-cover filter blur-2xl scale-110 brightness-50 opacity-50 absolute inset-0 pointer-events-none" />
                   <div className="relative z-20 flex flex-col items-center justify-center h-[400px] p-6 text-center">
                     <div className="w-14 h-14 bg-white/10 rounded-full flex items-center justify-center mb-4 text-violet-400 backdrop-blur-md border border-white/10"><Lock size={24} /></div>
-                    <h3 className="text-white font-bold text-xl mb-2">Conteúdo Exclusivo</h3>
-                    <p className="text-gray-400 text-sm mb-6 max-w-xs">Assine ou compre para visualizar este conteúdo em alta resolução.</p>
-                    <LuminaButton variant="primary" onClick={() => onUnlock(post)} size="md" className="shadow-violet-500/20">Desbloquear R$ {post.price}</LuminaButton>
+                    <h3 className="text-white font-bold text-xl mb-2">Oferta Exclusiva</h3>
+                    <p className="text-gray-400 text-sm mb-6 max-w-xs">Compre para garantir o produto e ver todos os detalhes da oferta.</p>
+                    <LuminaButton variant="primary" onClick={() => onUnlock(post)} size="md" className="shadow-violet-500/20">Comprar por R$ {post.price}</LuminaButton>
                   </div>
                 </>
              ) : (
@@ -468,8 +468,8 @@ const PostCard = ({ post, creator, currentUser, onUnlock, onBoost, onToggleLike,
 const FloatingDock = ({ view, setView, user, onUpload, onViewSelf }) => {
   const items = [
     { id: 'feed', icon: LayoutGrid, label: 'Feed' },
-    { id: 'creators', icon: Compass, label: 'Criadores' },
-    { id: 'store', icon: ShoppingBag, label: 'Loja' },
+    { id: 'creators', icon: Compass, label: 'Lojas' },
+    { id: 'store', icon: ShoppingBag, label: 'Planos' },
     { id: 'profile', icon: User, label: 'Perfil' },
   ];
 
@@ -514,7 +514,7 @@ const EditProfileModal = ({ isOpen, onClose, user, onSave }) => { /* ... código
              <div className="flex flex-col items-center mb-4"><div className="w-24 h-24 rounded-full overflow-hidden bg-gray-800 mb-2 border border-white/20"><img src={formData.avatar} className="w-full h-full object-cover" alt="avatar preview" /></div><div className="w-full"><label className="text-xs text-gray-500 font-bold uppercase">URL da Foto de Perfil</label><input className="w-full bg-white/5 border border-white/10 rounded-lg p-2 text-white focus:outline-none focus:border-violet-500 text-xs" value={formData.avatar} onChange={e => setFormData({...formData, avatar: e.target.value})} placeholder="https://..." /></div></div>
              <div><label className="text-xs text-gray-500 font-bold uppercase">Nickname</label><input className="w-full bg-white/5 border border-white/10 rounded-lg p-3 text-white focus:outline-none focus:border-violet-500" value={formData.nickname} onChange={e => setFormData({...formData, nickname: e.target.value})} /></div>
              <div><label className="text-xs text-gray-500 font-bold uppercase">Bio</label><textarea className="w-full bg-white/5 border border-white/10 rounded-lg p-3 text-white focus:outline-none focus:border-violet-500 h-24 resize-none" value={formData.bio} onChange={e => setFormData({...formData, bio: e.target.value})} /></div>
-             <div><label className="text-xs text-gray-500 font-bold uppercase mb-2 block">Seus Interesses / Tags</label><div className="flex flex-wrap gap-2">{TAGS_AVAILABLE.map(tag => <TagBadge key={tag} label={tag} isSelected={formData.tags?.includes(tag)} onClick={toggleTag} />)}</div></div>
+             <div><label className="text-xs text-gray-500 font-bold uppercase mb-2 block">Categorias de interesse</label><div className="flex flex-wrap gap-2">{TAGS_AVAILABLE.map(tag => <TagBadge key={tag} label={tag} isSelected={formData.tags?.includes(tag)} onClick={toggleTag} />)}</div></div>
              <div className="pt-4 flex gap-3"><LuminaButton variant="ghost" onClick={onClose} className="flex-1">Cancelar</LuminaButton><LuminaButton onClick={() => { onSave(formData); onClose(); }} className="flex-1">Salvar</LuminaButton></div>
           </div>
        </motion.div>
@@ -705,7 +705,7 @@ export default function LuminaApp() {
         {view === 'landing' && (
           <motion.div key="landing" exit={{ opacity: 0 }} className="absolute inset-0 z-40 overflow-y-auto p-4 flex items-center justify-center">
              <div className="w-full max-w-4xl grid md:grid-cols-2 gap-12 items-center">
-                <div className="text-center md:text-left"><h1 className="text-6xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-500 mb-4">LUMINA</h1><p className="text-gray-400">A plataforma definitiva para a elite visual.</p></div>
+                <div className="text-center md:text-left"><h1 className="text-6xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-500 mb-4">LUMINA</h1><p className="text-gray-400">A rede social onde quem segue, compra.</p></div>
                 <div className="bg-[#121212] border border-white/10 rounded-3xl p-8 shadow-2xl">
                    <div className="flex border-b border-white/10 mb-6"><button onClick={() => setAuthTab('login')} className={`flex-1 pb-3 text-sm font-bold uppercase ${authTab === 'login' ? 'text-white border-b-2 border-violet-500' : 'text-gray-500'}`}>Entrar</button><button onClick={() => setAuthTab('register')} className={`flex-1 pb-3 text-sm font-bold uppercase ${authTab === 'register' ? 'text-white border-b-2 border-violet-500' : 'text-gray-500'}`}>Cadastrar</button></div>
                    {authTab === 'login' ? (
@@ -717,7 +717,7 @@ export default function LuminaApp() {
                       </div>
                    ) : (
                       <div className="space-y-3 h-[400px] overflow-y-auto pr-2 custom-scrollbar">
-                         <div className="flex gap-2"><button onClick={() => setAuthForm({...authForm, role: 'buyer'})} className={`flex-1 p-2 rounded-lg text-xs font-bold border ${authForm.role === 'buyer' ? 'bg-violet-600 border-violet-600 text-white' : 'border-white/10 text-gray-500'}`}>Comprador</button><button onClick={() => setAuthForm({...authForm, role: 'creator'})} className={`flex-1 p-2 rounded-lg text-xs font-bold border ${authForm.role === 'creator' ? 'bg-violet-600 border-violet-600 text-white' : 'border-white/10 text-gray-500'}`}>Criador</button></div>
+                         <div className="flex gap-2"><button onClick={() => setAuthForm({...authForm, role: 'buyer'})} className={`flex-1 p-2 rounded-lg text-xs font-bold border ${authForm.role === 'buyer' ? 'bg-violet-600 border-violet-600 text-white' : 'border-white/10 text-gray-500'}`}>Comprador</button><button onClick={() => setAuthForm({...authForm, role: 'creator'})} className={`flex-1 p-2 rounded-lg text-xs font-bold border ${authForm.role === 'creator' ? 'bg-violet-600 border-violet-600 text-white' : 'border-white/10 text-gray-500'}`}>Vendedor</button></div>
                          <input placeholder="Nome" className="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-white text-xs" value={authForm.name} onChange={e => setAuthForm({...authForm, name: e.target.value})} />
                          <input type="date" className="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-white text-xs" value={authForm.birthdate} onChange={e => setAuthForm({...authForm, birthdate: e.target.value})} />
                          <input placeholder="CPF" className="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-white text-xs" value={authForm.cpf} onChange={e => setAuthForm({...authForm, cpf: maskCPF(e.target.value)})} />
@@ -758,8 +758,8 @@ export default function LuminaApp() {
                {view === 'profile' && viewUser && (
                   <>
                     <div className="mb-6 flex justify-end gap-2">
-                       {viewUser.id === activeUser.id && activeUser.role === 'creator' && (<button onClick={() => setShowCreatorDash(true)} className="bg-green-500/10 text-green-400 border border-green-500/20 px-4 py-2 rounded-full text-xs font-bold flex items-center gap-2"><Banknote size={14}/> Painel Criador</button>)}
-                       {viewUser.id === activeUser.id && activeUser.isVip && (<button onClick={() => setShowVipDash(true)} className="bg-yellow-500/10 text-yellow-400 border border-yellow-500/20 px-4 py-2 rounded-full text-xs font-bold flex items-center gap-2"><Crown size={14}/> Área VIP</button>)}
+                       {viewUser.id === activeUser.id && activeUser.role === 'creator' && (<button onClick={() => setShowCreatorDash(true)} className="bg-green-500/10 text-green-400 border border-green-500/20 px-4 py-2 rounded-full text-xs font-bold flex items-center gap-2"><Banknote size={14}/> Painel da Loja</button>)}
+                       {viewUser.id === activeUser.id && activeUser.isVip && (<button onClick={() => setShowVipDash(true)} className="bg-yellow-500/10 text-yellow-400 border border-yellow-500/20 px-4 py-2 rounded-full text-xs font-bold flex items-center gap-2"><Crown size={14}/> Área Plus</button>)}
                     </div>
                     <UserProfile user={viewUser} currentUser={activeUser} posts={allPosts} onFollow={handleFollow} onUpdateSettings={handleSettingsUpdate} onBack={() => setView('feed')} onEditProfile={() => setIsEditProfileOpen(true)} onUserClick={navigateToProfile} onOpenComments={(p) => { setActivePost(p); setIsCommentsOpen(true); }} onToggleLike={handleToggleLike} onRepost={handleRepost} onBoost={handleBoost} onUnlock={handleUnlockPost} />
                   </>
