@@ -15,14 +15,12 @@ import { getFirestore } from 'firebase/firestore';
 
 // --- CONFIGURAÇÃO FIREBASE ---
 const firebaseConfig = {
-  apiKey: "AIzaSyCgEhBr5byxwwyR82ixV512fI8PNqNlB10",
-  authDomain: "crm-kan.firebaseapp.com",
-  databaseURL: "https://crm-kan-default-rtdb.firebaseio.com",
-  projectId: "crm-kan",
-  storageBucket: "crm-kan.firebasestorage.app",
-  messagingSenderId: "927927472313",
-  appId: "1:927927472313:web:ab4c7874f97c375d4a4b68",
-  measurementId: "G-9GPS0ZH22X"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
 // Inicialização do Firebase (Singleton)
